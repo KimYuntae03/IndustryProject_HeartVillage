@@ -18,6 +18,14 @@ public class BreathingManager : MonoBehaviour
     public float defaultNoiseFloor = 0.005f;
     public float maxNoiseFloor = 0.05f;
     public float noiseMultiplier = 1.5f;
+
+    [Header("호흡 판별")]
+    public bool useBreathFilter = true;
+    public float lowCutHz = 40f;
+    public float splitHz = 400f;
+    public float highCutHz = 4000f;
+    public float minFlatness = 0.2f;
+    public float minLowRatio = 0.45f;
     public bool showDebugLog = false;
 
     private const int SampleWindow = 1024;
@@ -26,7 +34,10 @@ public class BreathingManager : MonoBehaviour
     private AudioClip micClip;
     private string micDevice;
     private bool micStarted = false;
-    private float lastRawLevel = 0f;
+    private float lastLevel = 0f;
+    private BreathFeatures lastFeatures;
+    private bool lastBreathLike = false;
+
     private float currentAmplitude = 0f;
     private float noiseFloor;
     private float breathLevel = 0f;
@@ -84,7 +95,7 @@ public class BreathingManager : MonoBehaviour
         int count = 0;
         while (!enabled)
         {
-            sum += GetMicLevel();
+            sum += ReadMic();
             count++;
             noiseFloor = Mathf.Clamp(sum / count, 0.0005f, maxNoiseFloor);
             yield return null;
@@ -104,7 +115,9 @@ public class BreathingManager : MonoBehaviour
             return;
         }
 
-        float raw = GetMicLevel();
+        float raw = ReadMic();
+        if (useBreathFilter && !lastBreathLike) raw = 0f;
+
         currentAmplitude = Mathf.Lerp(currentAmplitude, raw, 1f - Mathf.Exp(-smoothing * Time.deltaTime));
 
         float floor = noiseFloor * noiseMultiplier;
@@ -144,7 +157,7 @@ public class BreathingManager : MonoBehaviour
             if (debugTimer >= 0.5f)
             {
                 debugTimer = 0f;
-                UnityEngine.Debug.Log($"소리={currentAmplitude:F4} 소음기준={noiseFloor:F4} 부풀기시작={breathStart:F4} 초록시작={greenStart:F4}");
+                UnityEngine.Debug.Log($"저음={lastFeatures.lowLevel:F4} 저음비율={lastFeatures.lowRatio:F2} 평탄도={lastFeatures.flatness:F2} 숨판정={lastBreathLike} 소음기준={noiseFloor:F4} 초록시작={greenStart:F4}");
             }
         }
     }
@@ -155,21 +168,29 @@ public class BreathingManager : MonoBehaviour
         if (breathDuration > bestDuration) bestDuration = breathDuration;
     }
 
-    float GetMicLevel()
+    float ReadMic()
     {
         if (micClip == null) return 0f;
 
         int position = Microphone.GetPosition(micDevice);
-        if (position < SampleWindow) return lastRawLevel;
+        if (position < SampleWindow) return lastLevel;
 
         micClip.GetData(samples, position - SampleWindow);
 
-        float sum = 0f;
-        for (int i = 0; i < SampleWindow; i++)
-            sum += samples[i] * samples[i];
-
-        lastRawLevel = Mathf.Sqrt(sum / SampleWindow);
-        return lastRawLevel;
+        if (useBreathFilter)
+        {
+            lastFeatures = BreathAnalyzer.Analyze(samples, micClip.frequency, lowCutHz, splitHz, highCutHz);
+            lastBreathLike = lastFeatures.flatness >= minFlatness && lastFeatures.lowRatio >= minLowRatio;
+            lastLevel = lastFeatures.lowLevel;
+        }
+        else
+        {
+            float sum = 0f;
+            for (int i = 0; i < SampleWindow; i++) sum += samples[i] * samples[i];
+            lastLevel = Mathf.Sqrt(sum / SampleWindow);
+            lastBreathLike = true;
+        }
+        return lastLevel;
     }
 
     public float GetCurrentAmplitude() => currentAmplitude;
