@@ -6,6 +6,8 @@ public sealed class LocalPlayerProfile
 {
     private const string ProfileKey = "HeartVillage.StartScene.Profile";
 
+    public static event Action Saved;
+
     public string playerName;
     public string heightCm;
     // Minutes since midnight, one entry per daily dose.
@@ -31,5 +33,6 @@ public sealed class LocalPlayerProfile
     {
         PlayerPrefs.SetString(ProfileKey, JsonUtility.ToJson(this));
         PlayerPrefs.Save();
+        Saved?.Invoke();
     }
 }
