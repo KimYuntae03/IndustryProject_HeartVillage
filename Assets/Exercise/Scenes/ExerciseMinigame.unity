@@ -1521,7 +1521,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ExerciseTimer
   remainingTimeText: {fileID: 1917426159}
-  exerciseDuration: 10
+  exerciseDuration: 360
   distanceTracker: {fileID: 1125894217}
   routeMover: {fileID: 1880847187}
   onExerciseCompleted:
