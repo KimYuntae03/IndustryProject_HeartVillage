@@ -29,6 +29,7 @@ public sealed class DietResultUI : MonoBehaviour
         returnButton.gameObject.SetActive(false);
         resultRoot.SetActive(true);
         resultRoot.transform.SetAsLastSibling();
+        GameAudio.PlayBigSuccess();
         revealCoroutine = StartCoroutine(RevealInOrder());
     }
 

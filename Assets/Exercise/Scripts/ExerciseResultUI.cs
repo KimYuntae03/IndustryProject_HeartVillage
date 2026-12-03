@@ -102,6 +102,7 @@ public class ExerciseResultUI : MonoBehaviour
         // 반투명 배경을 먼저 표시
         resultRoot.SetActive(true);
         resultRoot.transform.SetAsLastSibling();
+        GameAudio.PlayBigSuccess();
 
         // 이전 실행 중인 표시 코루틴이 있다면 중복 실행 방지
         if (revealCoroutine != null)

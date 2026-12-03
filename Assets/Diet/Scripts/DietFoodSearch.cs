@@ -250,6 +250,7 @@ public sealed class DietFoodSearch : MonoBehaviour
         if (entry.count == int.MaxValue) return;
         entry.count++;
         Save();
+        GameAudio.PlayFoodAdded();
         RefreshCart();
         searchInput.SetTextWithoutNotify("");
         selected = null;
