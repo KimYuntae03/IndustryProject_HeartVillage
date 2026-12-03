@@ -12,9 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 32922c7b14161bc468e06f6746e5264b, type: 3}
   m_Name: PinkFlowerItem
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
-  itemName: "\uBD84\uD64D\uAF43"
+  itemName: "\uC8FC\uD669\uC0C9 \uAF43"
   icon: {fileID: -6225863309773842531, guid: cf1eb4c4e6c908149b73a0d5a93b6c7d, type: 3}
   itemId: flower_pink
+  purchasePrice: 1
   placementSprite: {fileID: 0}
   placementPrefab: {fileID: 0}
   footprint: {x: 1, y: 1}
