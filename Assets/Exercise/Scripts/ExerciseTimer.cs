@@ -66,6 +66,7 @@ public class ExerciseTimer : MonoBehaviour
     {
         remainingTime = exerciseDuration;
         isRunning = true;
+        GameAudio.PlayExerciseMusic();
 
         // 새로운 운동을 시작하므로 완료 여부 초기화
         hasCompleted = false;
@@ -78,11 +79,13 @@ public class ExerciseTimer : MonoBehaviour
     public void StopTimer()
     {
         isRunning = false;
+        GameAudio.StopExerciseMusic();
     }
 
     // 타이머를 처음 상태로 초기화
     public void ResetTimer()
     {
+        GameAudio.StopExerciseMusic();
         remainingTime = exerciseDuration;
         isRunning = false;
         hasCompleted = false;
@@ -101,6 +104,7 @@ public class ExerciseTimer : MonoBehaviour
 
         hasCompleted = true;
         isRunning = false;
+        GameAudio.StopExerciseMusic();
 
         // 최종 이동 거리를 확정하기 위해 측정부터 중지
         if (distanceTracker != null)

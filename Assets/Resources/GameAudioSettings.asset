@@ -12,8 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d36d56d09c6943559979670e88b9d2ae, type: 3}
   m_Name: GameAudioSettings
   m_EditorClassIdentifier: Assembly-CSharp::GameAudioSettings
+  startMusic: {fileID: 8300000, guid: f76d88863cf4ed9448450e73a4ac979a, type: 3}
   villageMusic: {fileID: 8300000, guid: e829f5ac543d2ce48aed9d1cb72a9a32, type: 3}
   dietMusic: {fileID: 8300000, guid: bf538e51749985941878dbadb539b8eb, type: 3}
+  exerciseMusic: {fileID: 8300000, guid: f64e9fe47049907478056d48ff92aa2a, type: 3}
   foodAdded: {fileID: 8300000, guid: 9b3ac47075901f94ab6ac5e8094ce1b1, type: 3}
   smallSuccess: {fileID: 8300000, guid: 096d434c4deb37640a66350f44841136, type: 3}
   bigSuccess: {fileID: 8300000, guid: 18542d5f9719922428093a4068831d16, type: 3}

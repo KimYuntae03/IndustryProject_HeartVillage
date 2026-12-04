@@ -74,15 +74,35 @@ public sealed class GameAudio : MonoBehaviour
         {
             clip = SceneManager.GetActiveScene().name switch
             {
+                "startscene" => settings.startMusic,
                 "CoreGameplay" => settings.villageMusic,
                 "DietMinigame" => settings.dietMusic,
                 _ => null
             };
         }
+        SetMusic(clip);
+    }
+
+    private void SetMusic(AudioClip clip)
+    {
         if (musicSource.clip == clip && (clip == null || musicSource.isPlaying)) return;
         musicSource.Stop();
         musicSource.clip = clip;
         if (clip != null) musicSource.Play();
+    }
+
+    public static void PlayExerciseMusic()
+    {
+        if (SceneManager.GetActiveScene().name != "ExerciseMinigame") return;
+        var audio = GetInstance();
+        if (audio.settings != null) audio.SetMusic(audio.settings.exerciseMusic);
+    }
+
+    public static void StopExerciseMusic()
+    {
+        if (instance == null || instance.settings == null) return;
+        if (instance.musicSource.clip == instance.settings.exerciseMusic)
+            instance.SetMusic(null);
     }
 
     private void PlayEffect(AudioClip clip)

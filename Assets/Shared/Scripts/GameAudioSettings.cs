@@ -3,8 +3,10 @@ using UnityEngine;
 [CreateAssetMenu(menuName = "HeartVillage/Audio Settings")]
 public sealed class GameAudioSettings : ScriptableObject
 {
+    public AudioClip startMusic;
     public AudioClip villageMusic;
     public AudioClip dietMusic;
+    public AudioClip exerciseMusic;
     public AudioClip foodAdded;
     public AudioClip smallSuccess;
     public AudioClip bigSuccess;
