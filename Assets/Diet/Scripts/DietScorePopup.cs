@@ -68,6 +68,7 @@ public sealed class DietScorePopup : MonoBehaviour
     {
         foodSearch.PrepareForScoring();
         if (foodSearch.IsFinalized) return;
+        GameAudio.PlaySmallSuccess();
         confirmationDate = DateTime.Now.ToString("yyyy-MM-dd");
         outsideArea.transform.SetAsLastSibling();
         scoreCheck.transform.SetAsLastSibling();

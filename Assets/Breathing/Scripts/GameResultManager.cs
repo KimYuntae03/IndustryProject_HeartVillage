@@ -41,6 +41,7 @@ public class GameResultManager : MonoBehaviour
         gameUI.SetActive(false);
         resultUI.SetActive(true);
         resultUI.transform.SetAsLastSibling();
+        GameAudio.PlayBigSuccess();
 
         success = breathingManager.IsMissionSuccess();
         float goal = breathingManager.GetSuccessDuration();

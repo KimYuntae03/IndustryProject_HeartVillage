@@ -12,9 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 32922c7b14161bc468e06f6746e5264b, type: 3}
   m_Name: ParasolItem
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
-  itemName: "\uD30C\uB77C\uC194"
+  itemName: "\uD30C\uB780\uC0C9 \uD30C\uB77C\uC194"
   icon: {fileID: 21300000, guid: f402c628ede7fd04aa462d690a25498c, type: 3}
   itemId: parasol_1
+  purchasePrice: 5
   placementSprite: {fileID: 0}
   placementPrefab: {fileID: 8374960092971851297, guid: d4c4887f899cd2144ad774b63e9d88cb, type: 3}
   footprint: {x: 5, y: 5}

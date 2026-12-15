@@ -157,6 +157,11 @@ public sealed class FloatingJoystick : OnScreenControl,
 
         foreach (Collider2D hitCollider in hitColliders)
         {
+            WorldPopupButton worldButton = hitCollider.GetComponent<WorldPopupButton>();
+            if (worldButton != null && worldButton.TryInteract())
+            {
+                return;
+            }
             SignTouchTarget touchTarget = hitCollider.GetComponent<SignTouchTarget>();
             if (touchTarget != null && touchTarget.TryInteract())
             {

@@ -117,6 +117,19 @@ public static class VillagePlayerData
         return true;
     }
 
+    public static bool TryPurchase(ItemData item)
+    {
+        if (item == null || string.IsNullOrWhiteSpace(item.Id)) return false;
+        int price = item.PurchasePrice;
+        if (price <= 0 || Data.heartPoints < price) return false;
+        if (!IncreaseStock(item.Id, 1)) return false;
+
+        // 수량 추가와 포인트 차감을 같은 저장에 반영한 뒤 UI에 한 번만 알린다.
+        Data.heartPoints -= price;
+        Save();
+        return true;
+    }
+
     private static bool IncreaseStock(string id, int count)
     {
         var entry = Data.inventory.Find(stock => stock.itemId == id);

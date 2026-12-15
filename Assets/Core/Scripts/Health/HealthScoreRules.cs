@@ -71,8 +71,9 @@ public static class HealthScoreRules
     public static double? MedicationAccuracy(int taken, int scheduled) => scheduled <= 0
         ? (double?)null : Math.Floor(Math.Max(0, Math.Min(taken, scheduled)) * 100d / scheduled);
 
-    public static HealthWeather Weather(double score) => score <= 25d ? HealthWeather.Rainy :
-        score <= 50d ? HealthWeather.Cloudy : score <= 75d ? HealthWeather.Fair : HealthWeather.Sunny;
+    // The existing Fair icon represents the Clear (70-89) range.
+    public static HealthWeather Weather(double score) => score >= 90d ? HealthWeather.Sunny :
+        score >= 70d ? HealthWeather.Fair : score >= 50d ? HealthWeather.Cloudy : HealthWeather.Rainy;
 
     public static HealthCategoryScore Calculate(HealthCategory category, DateTime today,
         IReadOnlyList<HealthDailyRecord> records, double? unrecordedAccuracy = null)
