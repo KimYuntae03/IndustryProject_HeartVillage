@@ -1,10 +1,10 @@
-using System.Collections;
+ï»¿using System.Collections;
 using UnityEngine;
 using TMPro;
 
 public class GameResultManager : MonoBehaviour
 {
-    [Header("°á°úÃ¢")]
+    [Header("ì—°ê²°")]
     public BreathingManager breathingManager;
     public GameObject resultUI;
     public GameObject gameUI;
@@ -12,24 +12,35 @@ public class GameResultManager : MonoBehaviour
     public TextMeshProUGUI rewardText;
     public GameObject returnButton;
 
-    [Header("³¡³»±â ¿¬Ãâ")]
+    [Header("í’ì„  ë‚ ì•„ê°€ê¸°")]
     public RectTransform balloon;
     public float balloonFlyDuration = 2.5f;
     public float balloonFlyDistance = 1400f;
 
-    [Header("µ¥ÀÌÅÍ")]
+    [Header("êµ¬ì—­")]
     [SerializeField] private int zoneId = 0;
 
-    [Header("¼øÂ÷ Ç¥½Ã °£°İ")]
+    [Header("ê²°ê³¼ í‘œì‹œ ê°„ê²©")]
     [SerializeField, Min(0f)] private float revealInterval = 0.35f;
 
     private bool gameOver = false;
     private bool isLeaving = false;
     private bool success = false;
+    private bool forceSuccess = false;
 
     void Update()
     {
         if (gameOver) return;
+
+#if UNITY_EDITOR
+        var keyboard = UnityEngine.InputSystem.Keyboard.current;
+        if (keyboard != null && keyboard.sKey.wasPressedThisFrame)
+        {
+            forceSuccess = true;
+            EndGame();
+            return;
+        }
+#endif
 
         if (breathingManager.IsMissionSuccess() || breathingManager.IsGameOver())
             EndGame();
@@ -43,17 +54,18 @@ public class GameResultManager : MonoBehaviour
         resultUI.transform.SetAsLastSibling();
         GameAudio.PlayBigSuccess();
 
-        success = breathingManager.IsMissionSuccess();
         float goal = breathingManager.GetSuccessDuration();
+        success = forceSuccess || breathingManager.IsMissionSuccess();
+        float sessionBest = forceSuccess ? goal : breathingManager.GetSessionBest();
 
-        double? healthAccuracy = HealthScoreRules.BreathingAccuracy(breathingManager.GetSessionBest(), goal);
+        double? healthAccuracy = HealthScoreRules.BreathingAccuracy(sessionBest, goal);
 
         SaveOutcome outcome = DataManager.Instance.SaveResult(new MinigameResult
         {
             gameId = "breathing",
             zoneId = zoneId,
             success = success,
-            score = breathingManager.GetSessionBest(),
+            score = sessionBest,
             playSeconds = breathingManager.GetPlaySeconds(),
             hasHealthAccuracy = healthAccuracy.HasValue,
             healthAccuracy = (float)(healthAccuracy ?? 0d),
@@ -61,15 +73,15 @@ public class GameResultManager : MonoBehaviour
         });
 
         resultText.text = success
-            ? $"¹Ì¼Ç ¼º°ø!\nÃÖ°í ±â·Ï: {outcome.bestScore:F1}ÃÊ / ¸ñÇ¥: {goal:F1}ÃÊ"
-            : $"´Ù½Ã µµÀü!\nÃÖ°í ±â·Ï: {outcome.bestScore:F1}ÃÊ / ¸ñÇ¥: {goal:F1}ÃÊ";
+            ? $"ë¯¸ì…˜ ì„±ê³µ!\nì´ë²ˆ ê¸°ë¡: {sessionBest:F1}ì´ˆ / ëª©í‘œ: {goal:F1}ì´ˆ"
+            : $"ì•„ì‰¬ì›Œìš”!\nì´ë²ˆ ê¸°ë¡: {sessionBest:F1}ì´ˆ / ëª©í‘œ: {goal:F1}ì´ˆ";
 
         if (outcome.total == 0)
-            rewardText.text = "º¸»ó ¾øÀ½\n´Ù½Ã µµÀüÇØº¸¼¼¿ä!";
+            rewardText.text = "ë³´ìƒ: ì—†ìŒ\në‹¤ì‹œ ë„ì „í•´ ë³´ì„¸ìš”!";
         else if (outcome.bonus > 0)
-            rewardText.text = $"º¸»ó: {outcome.baseReward} Heart Point\n½Å±â·Ï º¸³Ê½º: +{outcome.bonus} Heart Point\nÇÕ°è: {outcome.total} Heart Point";
+            rewardText.text = $"ê¸°ë³¸ë³´ìƒ: {outcome.baseReward} í¬ì¸íŠ¸\nì¶”ê°€ë³´ìƒ: +{outcome.bonus} í¬ì¸íŠ¸";
         else
-            rewardText.text = $"º¸»ó: {outcome.baseReward} Heart Point\nÇÕ°è: {outcome.total} Heart Point";
+            rewardText.text = $"ê¸°ë³¸ë³´ìƒ: {outcome.baseReward} í¬ì¸íŠ¸";
 
         returnButton.SetActive(false);
         StartCoroutine(RevealResult());
@@ -130,7 +142,7 @@ public class GameResultManager : MonoBehaviour
         Time.timeScale = 1f;
         if (SceneLoader.Instance == null)
         {
-            UnityEngine.Debug.LogError("SceneLoader.Instance°¡ ¾ø½À´Ï´Ù. CoreGameplay¿¡¼­ ½ÃÀÛÇß´ÂÁö È®ÀÎÇÏ¼¼¿ä.");
+            Debug.LogError("SceneLoader.Instanceê°€ ì—†ìŠµë‹ˆë‹¤. CoreGameplay ì”¬ì—ì„œ ì‹œì‘í–ˆëŠ”ì§€ í™•ì¸í•´ ì£¼ì„¸ìš”.");
             return;
         }
         SceneLoader.Instance.LoadScene("CoreGameplay");
