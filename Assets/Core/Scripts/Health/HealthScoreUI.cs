@@ -115,7 +115,7 @@ public sealed class HealthScoreUI : MonoBehaviour
         {
             var score = snapshot.Categories[(int)rowCategories[i]];
             categoryLabels[i].text = $"{names[i]}: {score.Score:0} 점";
-            gauges[i].SetScore(score.Score, gaugeColors[i]);
+            if (gauges[i] != null) gauges[i].SetScore(score.Score, gaugeColors[i]);
         }
         overallLabel.text = $"통합점수: {snapshot.DisplayedHealthIndex} 점";
         weatherPlaceholder.sprite = snapshot.Weather switch
