@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -25,11 +25,11 @@ public class DataManager : MonoBehaviour
     }
 
     private const string SaveKey = "HV_SaveData";
+    private const int BaseReward = 10;
+    private const int NewRecordBonus = 5;
+
     private static DataManager instance;
     private SaveData data;
-
-    [SerializeField] private int baseReward = 100;
-    [SerializeField] private int newRecordBonus = 50;
 
     public event Action OnDataChanged;
 
@@ -64,6 +64,17 @@ public class DataManager : MonoBehaviour
         data = string.IsNullOrEmpty(json) ? new SaveData() : JsonUtility.FromJson<SaveData>(json);
         if (data == null) data = new SaveData();
         if (data.playLogs == null) data.playLogs = new List<PlayLogEntry>();
+        MigrateLegacyHeartPoints();
+    }
+
+    void MigrateLegacyHeartPoints()
+    {
+        if (data.heartPoint <= 0) return;
+        if (VillagePlayerData.AddHeartPoints(data.heartPoint))
+        {
+            data.heartPoint = 0;
+            Save();
+        }
     }
 
     void Save()
@@ -78,8 +89,8 @@ public class DataManager : MonoBehaviour
         float previousBest = GetBestScore(result.gameId);
         bool isNewRecord = result.score > previousBest;
         bool eligible = result.success || result.rewardOnFail;
-        int baseAmount = eligible ? baseReward : 0;
-        int bonus = (eligible && result.allowBonus && isNewRecord) ? newRecordBonus : 0;
+        int baseAmount = eligible ? BaseReward : 0;
+        int bonus = (eligible && result.allowBonus && isNewRecord) ? NewRecordBonus : 0;
         int total = baseAmount + bonus;
 
         data.playLogs.Add(new PlayLogEntry
@@ -93,11 +104,20 @@ public class DataManager : MonoBehaviour
             hasHealthAccuracy = result.hasHealthAccuracy,
             healthAccuracy = result.healthAccuracy
         });
-        data.heartPoint += total;
         Save();
+
+        if (total > 0 && !VillagePlayerData.AddHeartPoints(total))
+        {
+            Debug.LogWarning("하트 포인트 보유 한도를 초과해 보상을 지급하지 못했습니다.");
+            baseAmount = 0;
+            bonus = 0;
+            total = 0;
+        }
+
         if (result.gameId == "breathing")
             HealthScoreData.RecordBest(HealthCategory.Breathing, playedAt,
                 result.hasHealthAccuracy ? (double?)result.healthAccuracy : null);
+
         OnDataChanged?.Invoke();
 
         return new SaveOutcome
@@ -112,7 +132,7 @@ public class DataManager : MonoBehaviour
 
     public int GetHeartPoint()
     {
-        return data.heartPoint;
+        return VillagePlayerData.HeartPoints;
     }
 
     public float GetBestScore(string gameId)

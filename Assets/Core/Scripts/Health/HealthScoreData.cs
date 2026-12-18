@@ -139,6 +139,22 @@ public static class HealthScoreData
         return new HealthScoreSnapshot(date, categories);
     }
 
+    public static List<HealthDailyRecord> GetAllRecords()
+    {
+        EnsureLoaded();
+        var copy = new List<HealthDailyRecord>();
+        foreach (var r in data.days)
+            if (r != null)
+                copy.Add(new HealthDailyRecord
+                {
+                    category = r.category,
+                    date = r.date,
+                    hasAccuracy = r.hasAccuracy,
+                    accuracy = r.accuracy
+                });
+        return copy;
+    }
+
     public static void ClearCategory(HealthCategory category)
     {
         EnsureLoaded();
