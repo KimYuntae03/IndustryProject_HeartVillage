@@ -1,0 +1,19 @@
+CREATE DATABASE IF NOT EXISTS heartvillage CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE heartvillage;
+CREATE TABLE IF NOT EXISTS players (
+  id VARCHAR(36) PRIMARY KEY,
+  name VARCHAR(50) NOT NULL,
+  heart_points INT NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS daily_scores (
+  player_id VARCHAR(36) NOT NULL,
+  category ENUM('breathing','exercise','medication','diet') NOT NULL,
+  record_date DATE NOT NULL,
+  accuracy DOUBLE NULL,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (player_id, category, record_date),
+  FOREIGN KEY (player_id) REFERENCES players(id) ON DELETE CASCADE
+);
+SHOW TABLES;
